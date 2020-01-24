@@ -1,4 +1,4 @@
-Welcome to the tec-MCCD wiki!
+Welcome to the tec-MORSE wiki!
 
 ## Title
 
