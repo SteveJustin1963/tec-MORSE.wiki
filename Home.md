@@ -98,6 +98,82 @@ variable dash_time 0 dash_time !
   CW_boundary ! ;            \ Update CW_boundary
   ```
   
+\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+
+```
+\ Fixed-point arithmetic helpers
+: >>8 8 RSHIFT ;
+: <<8 8 LSHIFT ;
+: /8  3 RSHIFT ;
+
+\ Morse code timing and error variables
+VARIABLE dot_avg
+VARIABLE pulse_avg
+VARIABLE CW_space_avg
+VARIABLE symbol_boundary
+VARIABLE adjust_CW_boundary
+
+\ Initialize variables
+: init-vars
+    0 dot_avg !
+    0 pulse_avg !
+    0 CW_space_avg !
+    0 symbol_boundary !
+    0 adjust_CW_boundary ! ;
+
+\ Update dot average
+: update-dot ( new_dot -- )
+    dot_avg @ 8 / +
+    dot_avg @ 8 / - 
+    dot_avg +! ;
+
+\ Update pulse average
+: update-pulse ( -- )
+    dot_avg @ 4 / 
+    pulse_avg @ 2 / + 
+    pulse_avg ! ;
+
+\ Update CW space average
+: update-space ( space_time -- )
+    CW_space_avg @ 8 / -
+    8 / + 
+    CW_space_avg +! ;
+
+\ Update symbol boundary
+: update-boundary ( dash_time -- )
+    CW_space_avg @
+    2DUP - 4 / - 
+    symbol_boundary ! ;
+
+\ Update CW boundary with adjust
+: adjust-boundary ( X -- )
+    symbol_boundary @ + 
+    adjust_CW_boundary ! ;
+
+: decode ( c-addr u -- )
+    init-vars
+    0 DO
+        I C@ CASE
+            46 OF \ ASCII for '.'
+                update-dot
+                update-pulse
+            ENDOF
+            45 OF \ ASCII for '-'
+                update-dot
+                update-pulse
+            ENDOF
+            32 OF \ ASCII for ' '
+                update-space
+                update-boundary
+            ENDOF
+            DROP 9999 \ Error
+        ENDCASE
+    LOOP ;
+
+```
+\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+
+
 
 
 
