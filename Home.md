@@ -346,38 +346,74 @@ Remember that the real-world impact of these optimizations would need to be meas
 
 ## getting the signal ready
 
-1. Audio input:
+To design a circuit that band-passes audio and then converts the signal to 0 or 1 using a Schmitt trigger, you'll need a few components and stages in your circuit. This circuit assumes you are working with audio signals in the audio frequency range (20 Hz to 20 kHz).
+
+Here's a basic outline of the circuit:
+
+1. **Band-Pass Filter:** To pass only the desired audio frequency range, you'll need a band-pass filter. You can use active filters like Sallen-Key or Multiple Feedback filters. These filters should be designed to have a center frequency (f_c) within the audio range and a bandwidth (BW) that suits your specific application.
+
+2. **Amplification Stage:** After the band-pass filter, you may want to amplify the signal to ensure it has sufficient amplitude for the Schmitt trigger. An operational amplifier can be used for this purpose.
+
+3. **Schmitt Trigger:** The Schmitt trigger will convert the analog signal to a digital 0 or 1. It has hysteresis, which means it will change state only when the input voltage crosses specific thresholds. This helps in noise rejection and produces clean digital output. You can use a simple Schmitt trigger circuit using an operational amplifier.
+
+Here's a simplified circuit diagram:
+
+```
+          +Vcc
+            |
+            R1
+            |
+   Audio In |-------- Band-Pass Filter ----- Amplification ----- Schmitt Trigger ------- Digital Output
+            |                          |             |
+            R2                         C             R3
+            |                          |             |
+           GND                        GND           GND
+```
+
+**R1, R2, R3** are resistors, and **C** is a capacitor. The values of these components will depend on the specific audio frequency range you want to pass and the desired amplification.
+
+To calculate the values of R1, R2, R3, and C, you'll need to specify the center frequency (f_c) and bandwidth (BW) of your band-pass filter, as well as the desired amplification. You can use standard filter design equations for the band-pass filter and amplifier gain equations for the amplification stage.
+
+Once you've designed and assembled this circuit, it should effectively band-pass the audio signal and convert it to a digital 0 or 1 using the Schmitt trigger based on the hysteresis levels you set. Adjust the component values and thresholds as needed to meet your specific requirements.
+
+
+
+
+
+## 1. Audio input:
    - If you're connecting the audio output of your radio receiver to your computer, you can use an audio cable with the appropriate connectors. Plug one end into the audio output of the receiver and the other end into the line-in or microphone port of your computer.
    - Alternatively, if you're using a microphone to capture the audio, connect the microphone to your computer's microphone port.
    - Ensure that the audio levels are set correctly to avoid distortion or clipping. You can adjust the volume levels on both the receiver and your computer.
 
-2. Preprocessing:
+## 2. Preprocessing:
    - Use audio processing software or libraries to filter out background noise and enhance the quality of the Morse code signals. Tools like noise reduction, bandpass filters, or adaptive filters can be helpful.
    - Experiment with different preprocessing techniques to find the optimal settings for your specific audio signals.
 
-3. Thresholding:
+## 3. Thresholding:
    - Apply a thresholding algorithm to convert the preprocessed audio signal into a binary representation.
    - Determine an appropriate threshold level that separates the Morse code pulses from the silence. This can be achieved by analyzing the amplitude of the audio signal and setting a threshold value accordingly.
    - Simple thresholding methods compare the signal amplitude to a fixed threshold, while more advanced techniques such as adaptive thresholding adjust the threshold dynamically based on the characteristics of the signal.
 
-4. Pulse detection:
+## 4. Pulse detection:
    - Analyze the binary signal to detect the transitions from logic 0 to logic 1 and vice versa. These transitions represent the timing boundaries between dots, dashes, and spaces.
    - You can implement a pulse detection algorithm that identifies rising or falling edges in the binary signal. This can be done by comparing consecutive samples and detecting changes in the binary values.
    - Consider incorporating techniques such as hysteresis or debouncing to handle potential noise or false detections.
 
-5. Timing calculations:
+## 5. Timing calculations:
    - Once you have detected the transitions between pulses and spaces, measure the durations of dots, dashes, and spaces based on these boundaries.
    - Implement your timing algorithms, such as dot_avg, pulse_ave, CW_space_avg, symbol_boundary, and adjust_CW_boundary, using the detected pulse and space durations to update and refine the timing values.
 
-6. Morse code decoding:
+## 6. Morse code decoding:
    - Map the calculated pulse and space durations to the appropriate Morse code symbols based on the Morse code specification.
    - Create a lookup table or dictionary that associates the timing patterns with the corresponding Morse code symbols (e.g., dots, dashes, spaces).
    - Decode the Morse code symbols based on the identified patterns, and store or output the decoded text accordingly.
 
-7. Output:
+## 7. Output:
    - Determine how you want to process or use the decoded Morse code symbols.
    - You can simply print the decoded text to the console or display it in a user interface.
    - If you're building a more complex application, you might transmit the decoded text over a network, save it to a file, or perform further analysis on the Morse code data.
+
+
 
 
 ```
