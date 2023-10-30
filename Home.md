@@ -172,7 +172,48 @@ VARIABLE adjust_CW_boundary
 
 ```
 \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+```
+\ Morse code timing and error variables
+VARIABLE dot_avg 0 dot_avg !
+VARIABLE pulse_avg 0 pulse_avg !
+VARIABLE CW_space_avg 0 CW_space_avg !
+VARIABLE symbol_boundary 0 symbol_boundary !
+VARIABLE adjust_CW_boundary 0 adjust_CW_boundary !
 
+\ Update dot average (new_dot -- )
+: upd-dot dot_avg @ swap 8 / swap 8 / - + dot_avg ! ;
+
+\ Update pulse average ( -- )
+: upd-pulse dot_avg @ 4 / pulse_avg @ 2 / + pulse_avg ! ;
+
+\ Update CW space average (space_time -- )
+: upd-space CW_space_avg @ swap 8 / swap 8 / - + CW_space_avg ! ;
+
+\ Update symbol boundary (dash_time -- )
+: upd-boundary CW_space_avg @ swap - 4 / - symbol_boundary ! ;
+
+\ Update CW boundary with adjustment (X -- )
+: adj-boundary symbol_boundary @ + adjust_CW_boundary ! ;
+
+\ Decode (c-addr u -- )
+: decode
+    0 DO
+        I C@ CASE
+            46 OF \ ASCII for '.'
+                upd-dot upd-pulse
+            ENDOF
+            45 OF \ ASCII for '-'
+                upd-dot upd-pulse
+            ENDOF
+            32 OF \ ASCII for ' '
+                upd-space upd-boundary
+            ENDOF
+            DROP 9999 \ Error
+        ENDCASE
+    LOOP ;
+
+
+```
 
 
 
