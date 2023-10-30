@@ -271,22 +271,78 @@ variable dash_jump
     decode emit
 ;
 ```
-Let's break down how this program works.
+\\\\\\\\\\\\\\\\\
+```
+VARIABLE INDEX 0 INDEX !
+VARIABLE DASH_JUMP 64 DASH_JUMP !
+VARIABLE ASCII 0 ASCII !
 
-First, we declare two global variables, index and dash_jump, which will hold the current index in the lookup string and the current dash_jump value, respectively.
+: UPDATE ( c -- )
+  DASH_JUMP @ 2 / DASH_JUMP !
+  ASCII ASCII !
+  CASE
+    [CHAR] . OF INDEX @ 1 + INDEX ! ENDOF
+    [CHAR] - OF INDEX @ DASH_JUMP @ + INDEX ! ENDOF
+  ENDCASE
+;
 
-The lookup word retrieves the ASCII character at the current index from the lookup string, which contains a mapping of Morse code symbols to ASCII characters.
+: ANALYZE ( addr len -- )
+  0 INDEX !
+  64 DASH_JUMP !
+  0 ASCII !
+  DO
+    I C@ UPDATE
+  LOOP
+  INDEX @ LOOKUPSTRING @ + C@ ASCII !
+;
+```
+\\\\\\\\\\\\\\\
 
-The reset word initializes index to 0 and dash_jump to 64, just like in your pseudocode.
+The code is already fairly efficient for what it does, but there are several possible ways to improve the code for specific use-cases or constraints.
 
-The process word takes a character from the input, checks if it's a dot (.), and updates index accordingly. If the input character is a dot, index is incremented by 1; otherwise, it's incremented by the current value of dash_jump. After each input character, dash_jump is divided by 2.
+1. **Pre-compute division:** Instead of doing the division `dash_jump = dash_jump / 2` each time, you can pre-compute the possible `dash_jump` values and store them in an array. Then, you can simply read the value from the array, which can be faster than performing a division operation.
 
-The decode word retrieves the ASCII character corresponding to the current index from the lookup string.
+2. **Bit-shift for division:** If your Forth implementation supports bit-shifting, you can use it to halve `dash_jump` more efficiently than using division. 
 
-Finally, main is the entry point for the program. It initializes the variables with reset, reads input characters with process until there's no more input, and then uses decode to retrieve and print the corresponding ASCII character.
+3. **Direct Memory Access for Lookup:** If the lookup table (`lookupstring`) is small and fits into memory, consider using direct memory access to retrieve the value of `lookupstring[index]`, instead of a function call. This may make the code slightly faster but less modular.
 
-Please note that Forth is a stack-based language, and it uses Reverse Polish Notation (RPN), so operations are often done in a different order than you might expect if you're used to other languages. Also, Forth doesn't have built-in control structures like if or for in the way you might be used to. Instead, it uses words (functions) to manipulate the stack and control program flow.
+4. **Loop Unrolling:** If the sequence of received elements is of a known, fixed length, you could use loop unrolling to make the loop more efficient at the cost of increased code size.
 
+Here's how some of these changes could be incorporated into the Forth code:
+
+```forth
+VARIABLE INDEX 0 INDEX !
+VARIABLE DASH_JUMP 64 DASH_JUMP !
+VARIABLE ASCII 0 ASCII !
+
+: UPDATE-BIT-SHIFT ( -- )
+  DASH_JUMP @ 1 RSHIFT DASH_JUMP !
+;
+
+: UPDATE-INDEX ( c -- )
+  CASE
+    [CHAR] . OF INDEX @ 1 + INDEX ! ENDOF
+    [CHAR] - OF INDEX @ DASH_JUMP @ + INDEX ! ENDOF
+  ENDCASE
+;
+
+: ANALYZE ( addr len -- )
+  0 INDEX !
+  64 DASH_JUMP !
+  0 ASCII !
+  DO
+    I C@ UPDATE-INDEX
+    UPDATE-BIT-SHIFT
+  LOOP
+  INDEX @ LOOKUPSTRING @ + C@ ASCII !
+;
+```
+
+In this updated version, the `UPDATE-BIT-SHIFT` word replaces the division with a right bitwise shift, which is equivalent to dividing by 2 for non-negative integers but generally faster.
+
+`UPDATE-INDEX` is a separate word that updates the `INDEX` variable based on the received element. This makes it easier to potentially optimize that logic separately without affecting the other parts of the code.
+
+Remember that the real-world impact of these optimizations would need to be measured in the context of your specific application and hardware.
 
 ## getting the signal ready
 
