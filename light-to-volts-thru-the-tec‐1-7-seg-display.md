@@ -4,9 +4,25 @@ there are aps u can run on ur mobile phone that convert more code to pulsing lig
 
 with other code u could read in a program into memory
 
+# LED (light-emitting diode) can act as a small solar cell when light shines on it. 
 
-Definition:
-Convert the LED’s light-dependent voltage/current into a clean 0/5 V logic signal by thresholding it (comparator or Schmitt trigger). TTL “LOW” <≈0.8 V, “HIGH” >≈2.0 V.
+Instead of emitting light, it generates a voltage from the photons hitting its junction.
+
+Voltage range:
+
+* A typical LED will generate around **0.2 V to 0.8 V** in bright light.
+* Red LEDs usually give \~0.2–0.3 V.
+* Blue or white LEDs can give up to \~0.8–0.9 V under strong sunlight.
+
+Examples:
+
+1. If you connect a multimeter across a green LED and shine a flashlight, you may see \~0.5 V.
+2. If you put a red LED under direct sunlight, the meter might show \~0.25 V.
+
+Do you want me to also explain how much **current** (not just voltage) you can expect in this setup?
+
+# Convert the LED’s light-dependent voltage/current into a clean 0/5 V logic signal 
+by thresholding it (comparator or Schmitt trigger). TTL “LOW” <≈0.8 V, “HIGH” >≈2.0 V.
 
 Option A — simplest (reverse-bias + Schmitt trigger):
 
