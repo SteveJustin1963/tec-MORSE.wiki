@@ -2,18 +2,6 @@
 
 ## qrp-cw-2watt
 
-
-
-
-
-
-
-
-
-
-
-
-
 ## Morse code 
 is a code where each letter of the alphabet is represented by a combination of dots and dashes. The code is named after Samuel Morse, who developed it in 1837. There are only a few simple rules to encoding and decoding Morse code:
 
